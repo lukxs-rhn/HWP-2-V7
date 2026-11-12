@@ -65,6 +65,10 @@ public:
 
     const PhyStats& stats() const;
 
+    // true, wenn ein Portzugriff fehlgeschlagen ist (Port wurde freigegeben, keine Zuege mehr).
+    // main() beendet dann mit EXIT_HW, statt auf den 30-s-Watchdog zu warten.
+    bool failed() const;
+
 private:
     // ---- frei gestaltbar durch b15-phy ----
     const Config& cfg_;

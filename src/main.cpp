@@ -55,12 +55,13 @@ int main(int argc, char** argv) {
     printConfig(cfg, stderr);
 
     Link link(cfg, phy);
-    while (!g_stop && !link.finished()) {
+    while (!g_stop && !link.finished() && !phy.failed()) {
         phy.step();
         link.step();
     }
 
-    int code = g_stop ? EXIT_SIGNAL : link.exitCode();
+    int code = g_stop ? EXIT_SIGNAL : link.finished() ? link.exitCode() : EXIT_HW;
+    if (!g_stop && !link.finished()) logMsg(LOG_MUST, "B15-Zugriff fehlgeschlagen, Abbruch");
     if (g_stop) logMsg(LOG_MUST, "Abbruch durch Signal, gebe Port frei");
     link.printSummary();
     std::fflush(stdout);

@@ -32,9 +32,11 @@ Aufruf: `./hwp7 A [--name=wert ...] [--config=datei]`. **Jede Konstante aus
 PROTOCOL.md Abschnitt 8 ist zur Laufzeit einstellbar** (`src/common/config.hpp`),
 ebenso die Simulations-/Fehlerinjektionsparameter `sim_*`.
 
-Hinweis Entwicklungsrechner: Dieser Windows-PC hat weder g++ noch WSL. Bauen und
-Testen braucht Linux (Laborrechner, WSL oder VM). Code nur mit POSIX-Mitteln, die auf
-Linux sicher vorhanden sind.
+Hinweis Entwicklungsrechner: Dieser Windows-PC hat über msys2 ein g++
+(`C:\msys64\ucrt64\bin`), aber kein WSL und kein `poll.h`/`sys/mman.h`. Damit lassen sich
+`-fsyntax-only`-Prüfungen und die Unit-Tests (`tests/unit_frame.cpp`, `tests/unit_phy.cpp`)
+bauen, `hwp7_sim` und die Integrationstests (`make test`) brauchen aber Linux (Laborrechner
+oder VM). Code nur mit POSIX-Mitteln, die auf Linux sicher vorhanden sind.
 
 ## Ordnerstruktur und Zuständigkeiten (verbindlich)
 ```

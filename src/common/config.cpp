@@ -2,6 +2,8 @@
 #include "config.hpp"
 
 #include <cctype>
+#include <cerrno>
+#include <climits>
 #include <cstdlib>
 #include <fstream>
 #include <vector>
@@ -63,8 +65,11 @@ bool setValue(Config& c, const std::string& rawName, const std::string& value, s
         char* end = nullptr;
         switch (e.kind) {
         case Kind::Int: {
+            errno = 0;
             long x = std::strtol(v.c_str(), &end, 0);   // 0 -> erlaubt auch 0x7E
-            if (v.empty() || *end) { err = "ungueltiger Wert fuer " + name + ": " + v; return false; }
+            if (v.empty() || *end || errno == ERANGE || x < INT_MIN || x > INT_MAX) {
+                err = "ungueltiger Wert fuer " + name + ": " + v; return false;
+            }
             *static_cast<int*>(e.ptr) = static_cast<int>(x);
             return true;
         }
@@ -119,6 +124,19 @@ bool validate(const Config& c, std::string& err) {
     }
     if (c.t_poll_us < 0 || c.t_setup_us < 0 || c.t_symbol_min_us < 0 || c.sim_delay_us < 0) {
         err = "Zeiten duerfen nicht negativ sein";
+        return false;
+    }
+    // Layer-2-Konstanten werden in link.cpp zu uint64_t gewandelt: negative Werte wuerden
+    // riesig und Timeouts/Watchdogs nie ausloesen. Deshalb hier ablehnen.
+    if (c.max_retries < 0 || c.t_done_repeat_chars < 1 || c.t_linger_chars < 0 ||
+        c.n_tail_fill < 0 || c.t_done_stall_ms < 0 || c.t_link_dead_ms < 1) {
+        err = "max_retries, t_linger_chars, n_tail_fill, t_done_stall_ms muessen >= 0 sein; "
+              "t_done_repeat_chars und t_link_dead_ms >= 1";
+        return false;
+    }
+    if (c.sim_flip < 0.0 || c.sim_flip > 1.0 || c.sim_glitch < 0.0 || c.sim_glitch > 1.0 ||
+        c.sim_stale < 0.0 || c.sim_stale > 1.0) {
+        err = "sim_flip, sim_glitch, sim_stale muessen in 0..1 liegen";
         return false;
     }
     return true;
